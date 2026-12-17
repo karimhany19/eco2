@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Economics Quiz | Py Eng. Karim Hany</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0d5c63;
+            --primary-light: #178582;
+            --accent: #f59e0b;
+            --accent-hover: #d97706;
+            --bg-gradient: linear-gradient(135deg, #f0f7f7 0%, #e1eff0 50%, #fdf8ec 100%);
+            --card-bg: #ffffff;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --correct-bg: #dcfce7;
+            --correct-border: #22c55e;
+            --correct-text: #166534;
+            --wrong-bg: #fee2e2;
+            --wrong-border: #ef4444;
+            --wrong-text: #991b1b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg-gradient);
+            color: var(--text-dark);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* Header Styling */
+        .header {
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+            padding: 15px 25px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(13, 92, 99, 0.1);
+            margin-bottom: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            animation: slideDown 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .logo-wrapper {
+            position: relative;
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            padding: 3px;
+            background: linear-gradient(45deg, var(--primary), var(--accent), var(--primary-light));
+            background-size: 200% 200%;
+            animation: gradientShift 4s ease infinite;
+            flex-shrink: 0;
+        }
+
+        .logo-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            background: #fff;
+            display: block;
+            transition: transform 0.4s ease;
+        }
+
+        .logo-wrapper:hover img {
+            transform: scale(1.08) rotate(3deg);
+        }
+
+        .brand-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #0d5c63, #178582, #d97706, #0d5c63);
+            background-size: 300% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmerText 5s linear infinite;
+            letter-spacing: 0.5px;
+        }
+
+        .brand-subtitle {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* Quiz Container */
+        .quiz-container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--card-bg);
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(13, 92, 99, 0.12);
+            padding: 35px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(13, 92, 99, 0.08);
+        }
+
+        /* Progress Bar */
+        .progress-wrapper {
+            margin-bottom: 25px;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .score-badge {
+            background: #fef3c7;
+            color: #b45309;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 10px;
+            transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Question Card Animation */
+        .question-box {
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+
+        .question-box.fade-out {
+            opacity: 0;
+            transform: translateX(-25px);
+        }
+
+        .question-box.fade-in {
+            animation: slideInRight 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .question-text {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            line-height: 1.5;
+            margin-bottom: 25px;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .option-btn {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            width: 100%;
+            padding: 16px 20px;
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            font-size: 1rem;
+            color: var(--text-dark);
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            position: relative;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: #f0f9f9;
+            border-color: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(13, 92, 99, 0.08);
+        }
+
+        .option-letter {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: #e2e8f0;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+            transition: all 0.25s ease;
+        }
+
+        .option-btn:hover:not(:disabled) .option-letter {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .option-btn.correct {
+            background: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: var(--correct-text);
+            animation: pulseSuccess 0.4s ease;
+        }
+
+        .option-btn.correct .option-letter {
+            background: var(--correct-border);
+            color: #fff;
+        }
+
+        .option-btn.wrong {
+            background: var(--wrong-bg);
+            border-color: var(--wrong-border);
+            color: var(--wrong-text);
+            animation: shake 0.4s ease;
+        }
+
+        .option-btn.wrong .option-letter {
+            background: var(--wrong-border);
+            color: #fff;
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        /* Controls */
+        .controls {
+            margin-top: 30px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .btn-next, .btn-restart {
+            padding: 13px 32px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(13, 92, 99, 0.25);
+            transition: all 0.3s ease;
+            display: none;
+        }
+
+        .btn-next:hover, .btn-restart:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(13, 92, 99, 0.35);
+            background: linear-gradient(135deg, var(--primary-light), var(--accent));
+        }
+
+        /* Result Screen */
+        .result-screen {
+            display: none;
+            text-align: center;
+            padding: 20px 10px;
+            animation: slideInRight 0.5s ease;
+        }
+
+        .result-circle {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            box-shadow: 0 15px 30px rgba(13, 92, 99, 0.2);
+        }
+
+        .result-score {
+            font-size: 2.2rem;
+            font-weight: 700;
+        }
+
+        .result-total {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .result-title {
+            font-size: 1.6rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .result-msg {
+            color: var(--text-muted);
+            margin-bottom: 30px;
+            font-size: 1.05rem;
+        }
+
+        .btn-restart {
+            display: inline-block;
+        }
+
+        /* Keyframes */
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-25px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes shimmerText {
+            0% { background-position: 0% center; }
+            100% { background-position: 300% center; }
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes pulseSuccess {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        @media (max-width: 600px) {
+            .header { flex-direction: column; text-align: center; gap: 10px; }
+            .brand-title { font-size: 1.35rem; }
+            .quiz-container { padding: 22px; }
+            .question-text { font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="logo-wrapper">
+            <img src="2383.jpg" alt="Basma Logo">
+        </div>
+        <div>
+            <div class="brand-title">Py Eng. Karim Hany</div>
+            <div class="brand-subtitle">Economic Studies in English • 20 Questions Quiz</div>
+        </div>
+    </header>
+
+    <main class="quiz-container">
+        <div id="quiz-area">
+            <div class="progress-wrapper">
+                <div class="progress-info">
+                    <span id="question-counter">Question 1 of 20</span>
+                    <span class="score-badge" id="score-display">Score: 0</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="progress-fill"></div>
+                </div>
+            </div>
+
+            <div class="question-box" id="question-box">
+                <h2 class="question-text" id="question-text">Loading question...</h2>
+                <div class="options-grid" id="options-grid"></div>
+            </div>
+
+            <div class="controls">
+                <button class="btn-next" id="next-btn" onclick="nextQuestion()">Next Question →</button>
+            </div>
+        </div>
+
+        <div class="result-screen" id="result-screen">
+            <div class="result-circle">
+                <span class="result-score" id="final-score">0</span>
+                <span class="result-total">out of 20</span>
+            </div>
+            <h2 class="result-title" id="result-title">Quiz Completed!</h2>
+            <p class="result-msg" id="result-msg"></p>
+            <button class="btn-restart" onclick="restartQuiz()">Try Again ↻</button>
+        </div>
+    </main>
+
+    <script>
+        const quizData = [
+            {
+                question: "1. What is meant by 'Aggregate Demand' in an economy?",
+                options: [
+                    "The total cost incurred divided by the number of units produced",
+                    "The total of all desired expenditure by all groups in the economy at a given time",
+                    "The total quantity of goods produced solely by the government",
+                    "The record of a country's international lending and borrowing"
+                ],
+                answer: 1 // B
+            },
+            {
+                question: "2. According to Classical Economists (following Say's Law), what determines Aggregate Supply?",
+                options: [
+                    "The level of aggregate demand",
+                    "Central government planners only",
+                    "Supply-side factors",
+                    "Consumer borrowing rates"
+                ],
+                answer: 2 // C
+            },
+            {
+                question: "3. Which concept refers to economic decisions about how the factors of production are used?",
+                options: [
+                    "Balance of Payments",
+                    "Capital Account",
+                    "Budget Surplus",
+                    "Allocation of Resources"
+                ],
+                answer: 3 // D
+            },
+            {
+                question: "4. What are 'Assets' according to the accounting concept covered in Lecture 01?",
+                options: [
+                    "Resources controlled by an entity from which future economic benefits or service potential are expected",
+                    "Goods intended only for immediate private consumption",
+                    "Short-term interest rates set by the central bank",
+                    "Total government expenditure exceeding government revenue"
+                ],
+                answer: 0 // A
+            },
+            {
+                question: "5. How is 'Average Cost' calculated?",
+                options: [
+                    "Total Revenue ÷ Units Sold",
+                    "Government Revenue − Government Expenditure",
+                    "Total Cost ÷ Units of Output",
+                    "Total Output × Market Price"
+                ],
+                answer: 2 // C
+            },
+            {
+                question: "6. What is the 'Balance of Payments'?",
+                options: [
+                    "The record of a country's international financial transactions",
+                    "A situation where government revenue is less than expenditure",
+                    "The competition between firms for raw materials and labor",
+                    "An earlier year chosen arbitrarily to calculate price indexes"
+                ],
+                answer: 0 // A
+            },
+            {
+                question: "7. Why is a 'Base Year' used in calculating price indexes?",
+                options: [
+                    "To determine the exact profit of commercial banks",
+                    "To measure only government subsidies",
+                    "To control short-term inflation rates",
+                    "To compare values in the current year to values in an arbitrarily chosen earlier year"
+                ],
+                answer: 3 // D
+            },
+            {
+                question: "8. How do commercial banks primarily create new money?",
+                options: [
+                    "By taxing consumers directly",
+                    "By issuing new loans (or credit)",
+                    "By printing national currency directly",
+                    "By reducing their service charges to zero"
+                ],
+                answer: 1 // B
+            },
+            {
+                question: "9. What happens during the 'Banking Cycle' when economic times become weaker?",
+                options: [
+                    "Bankers become optimistic and expand lending rapidly",
+                    "Banks stop accepting deposits from customers",
+                    "Bankers fear more defaults, issue fewer loans, and the economy weakens further",
+                    "Government expenditure automatically turns into a surplus"
+                ],
+                answer: 2 // C
+            },
+            {
+                question: "10. A 'Budget Deficit' occurs when:",
+                options: [
+                    "Government expenditure is greater than government revenue",
+                    "Government revenue is greater than government expenditure",
+                    "Supply of goods exceeds demand",
+                    "Exports are greater than imports"
+                ],
+                answer: 0 // A
+            },
+            {
+                question: "11. A 'Budget Surplus' is defined as:",
+                options: [
+                    "Total cost divided by units produced",
+                    "A shortage of goods in the market",
+                    "Lending exceeding borrowing in the capital account",
+                    "Government expenditure less than government revenue"
+                ],
+                answer: 3 // D
+            },
+            {
+                question: "12. When the supply of goods exceeds demand so the buyer can get goods at the price they choose to pay, it is called a:",
+                options: [
+                    "Seller's Market",
+                    "Buyer's Market",
+                    "Capital Market",
+                    "Central Market"
+                ],
+                answer: 1 // B
+            },
+            {
+                question: "13. Which economic system is characterized by privately-owned companies undertaking most economic activity for private profit?",
+                options: [
+                    "Central Planning",
+                    "Banking Cycle",
+                    "Capitalism",
+                    "Resource Allocation"
+                ],
+                answer: 2 // C
+            },
+            {
+                question: "14. What does the 'Capital Account' record?",
+                options: [
+                    "Only the price of raw materials in a factory",
+                    "Goods and services used for ultimate consumption",
+                    "Short-term interest rates set by the government",
+                    "The part of the balance of payments that records a country's lending and borrowing transactions"
+                ],
+                answer: 3 // D
+            },
+            {
+                question: "15. Which of the following is the best example of 'Capital Goods'?",
+                options: [
+                    "Machinery in a factory used to produce other goods",
+                    "Bread bought by a family for dinner",
+                    "A haircut provided by a local salon",
+                    "Wages paid to employed workers"
+                ],
+                answer: 0 // A
+            },
+            {
+                question: "16. What is the main role of a 'Central Bank'?",
+                options: [
+                    "Competing with private firms to sell consumer goods",
+                    "Setting short-term interest rates, lending to commercial banks and governments, and overseeing the credit system",
+                    "Directly managing private factory machinery",
+                    "Ensuring government expenditure always exceeds revenue"
+                ],
+                answer: 1 // B
+            },
+            {
+                question: "17. In which system are crucial decisions regarding investment, consumption, interest rates, and prices made by central government planners?",
+                options: [
+                    "Capitalism",
+                    "Buyer's Market",
+                    "Central Planning",
+                    "Aggregate Demand"
+                ],
+                answer: 2 // C
+            },
+            {
+                question: "18. According to the lecture, what is a 'Commodity'?",
+                options: [
+                    "Anything that is bought and sold for money, including goods, services, raw materials, and labor",
+                    "Only natural gas and crude oil traded internationally",
+                    "Exclusively machinery that cannot be sold",
+                    "A financial record of a country's international loans"
+                ],
+                answer: 0 // A
+            },
+            {
+                question: "19. What do companies primarily compete for in a market?",
+                options: [
+                    "Only government deficits",
+                    "Only central bank positions",
+                    "Higher average production costs",
+                    "Markets, customers, raw materials, labor, and capital"
+                ],
+                answer: 3 // D
+            },
+            {
+                question: "20. How is 'Consumption' defined in economics?",
+                options: [
+                    "Lending money to commercial banks",
+                    "Goods and services used for their ultimate end purpose to meet human needs or desires",
+                    "Machinery kept solely to produce future factories",
+                    "The ratio of total cost to total output"
+                ],
+                answer: 1 // B
+            }
+        ];
+
+        const letters = ["A", "B", "C", "D"];
+        let currentIdx = 0;
+        let score = 0;
+        let answered = false;
+
+        const questionBox = document.getElementById("question-box");
+        const questionText = document.getElementById("question-text");
+        const optionsGrid = document.getElementById("options-grid");
+        const nextBtn = document.getElementById("next-btn");
+        const counterEl = document.getElementById("question-counter");
+        const scoreEl = document.getElementById("score-display");
+        const progressFill = document.getElementById("progress-fill");
+        const quizArea = document.getElementById("quiz-area");
+        const resultScreen = document.getElementById("result-screen");
+
+        function loadQuestion() {
+            answered = false;
+            nextBtn.style.display = "none";
+
+            const q = quizData[currentIdx];
+            counterEl.textContent = `Question ${currentIdx + 1} of ${quizData.length}`;
+            progressFill.style.width = `${((currentIdx) / quizData.length) * 100}%`;
+            questionText.textContent = q.question;
+            optionsGrid.innerHTML = "";
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement("button");
+                btn.className = "option-btn";
+                btn.innerHTML = `
+                    <span class="option-letter">${letters[idx]}</span>
+                    <span>${opt}</span>
+                `;
+                btn.onclick = () => selectOption(btn, idx, q.answer);
+                optionsGrid.appendChild(btn);
+            });
+
+            questionBox.classList.remove("fade-out");
+            questionBox.classList.add("fade-in");
+        }
+
+        function selectOption(selectedBtn, selectedIdx, correctIdx) {
+            if (answered) return;
+            answered = true;
+
+            const allBtns = optionsGrid.querySelectorAll(".option-btn");
+            allBtns.forEach(btn => btn.disabled = true);
+
+            if (selectedIdx === correctIdx) {
+                selectedBtn.classList.add("correct");
+                score++;
+                scoreEl.textContent = `Score: ${score}`;
+            } else {
+                selectedBtn.classList.add("wrong");
+                allBtns[correctIdx].classList.add("correct");
+            }
+
+            nextBtn.style.display = "inline-block";
+            nextBtn.textContent = (currentIdx === quizData.length - 1) ? "View Results →" : "Next Question →";
+        }
+
+        function nextQuestion() {
+            questionBox.classList.remove("fade-in");
+            questionBox.classList.add("fade-out");
+
+            setTimeout(() => {
+                currentIdx++;
+                if (currentIdx < quizData.length) {
+                    loadQuestion();
+                } else {
+                    showResults();
+                }
+            }, 320);
+        }
+
+        function showResults() {
+            progressFill.style.width = "100%";
+            quizArea.style.display = "none";
+            resultScreen.style.display = "block";
+            document.getElementById("final-score").textContent = score;
+
+            const title = document.getElementById("result-title");
+            const msg = document.getElementById("result-msg");
+
+            if (score >= 17) {
+                title.textContent = "Excellent Work! 🌟";
+                msg.textContent = "Outstanding mastery of the economic terms and concepts from all three lectures.";
+            } else if (score >= 12) {
+                title.textContent = "Good Job! 👍";
+                msg.textContent = "You have a solid understanding of the material. Review the missed terms and try again!";
+            } else {
+                title.textContent = "Keep Practicing! 📚";
+                msg.textContent = "Go through the lectures once more to reinforce the definitions, then retake the quiz.";
+            }
+        }
+
+        function restartQuiz() {
+            currentIdx = 0;
+            score = 0;
+            scoreEl.textContent = "Score: 0";
+            resultScreen.style.display = "none";
+            quizArea.style.display = "block";
+            loadQuestion();
+        }
+
+        // Start Quiz
+        loadQuestion();
+    </script>
+</body>
+</html>
